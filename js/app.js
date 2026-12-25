@@ -366,14 +366,14 @@ addEventListener('keydown',e=>{if(e.code!=='KeyF'||/INPUT/.test(e.target.tagName
 let run=null
 // what one frame of a scene costs the video card, independent of how often the browser shows frames
 function cost(){const y0=scrollY,was=q,out=[];setQ(1)
-  for(const [name,list] of [['сюжет',[.9,1.75,2.3,2.45,3.0,3.3].map(c=>()=>story(tops.story+c*H))],['набор',[()=>(scrollTo(0,tops.set),stage.behind(null),bagPoses(performance.now()))]],['стол',[()=>(scrollTo(0,tops.table+H*.9),stage.behind(null),table(scrollY),tablePoses(scrollY))]]]){
+  for(const [name,list] of [['сюжет',[.9,1.75,2.3,2.45,3.0,3.3].map(c=>()=>story(tops.story+c*H))],['набор',[()=>(scrollTo({top:tops.set,behavior:'instant'}),stage.behind(null),shown||choose(PRE.all),shown=true,bagPoses(performance.now()+5000))]],['стол',[()=>(scrollTo({top:tops.table+H*.9,behavior:'instant'}),stage.behind(null),table(scrollY),tablePoses(scrollY))]]]){
     let worst=0;for(const f of list){const l=f();stage.draw(l);stage.flush();const t=performance.now();for(let i=0;i<20;i++){stage.draw(l);stage.flush()}worst=Math.max(worst,(performance.now()-t)/20)}out.push(`${name} ${worst.toFixed(1)} мс`)}
-  stage.behind(null);scrollTo(0,y0);setQ(was);return out.join(', ')}
+  stage.behind(null);scrollTo({top:y0,behavior:'instant'});setQ(was);return out.join(', ')}
 addEventListener('keydown',e=>{if(e.code!=='KeyB'||/INPUT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||run||!stage)return;run={t:0,d:[],c:cost()}})
 function glide(now){
   if(!run.t){run.t=run.p=now;return}
   run.d.push(now-run.p);run.p=now;const k=(now-run.t)/7000
-  scrollTo(0,tops.story+(tops.collection-tops.story-H)*Math.min(1,k));dirty=true
+  scrollTo({behavior:'instant',top:tops.story+(tops.collection-tops.story-H)*Math.min(1,k)});dirty=true
   if(k>=1){const d=run.d.slice(5).sort((a,b)=>a-b),m=d.reduce((a,b)=>a+b,0)/d.length,b=document.createElement('div');b.style.cssText='position:fixed;left:12px;top:12px;z-index:99;background:#000;color:#fff;font:16px/1.3 sans-serif;padding:10px 14px'
     b.textContent=`Рисование кадра: ${run.c}. Показ сюжета: в среднем ${Math.round(1000/m)} к/с, медиана ${Math.round(1000/d[d.length>>1])}, 95% кадров не дольше ${d[Math.floor(d.length*.95)].toFixed(0)} мс, качество ${Math.round(q*100)}%`;document.body.append(b);setTimeout(()=>b.remove(),15000);run=null}
 }
