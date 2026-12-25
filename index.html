@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Knives — коллекция</title>
+<meta name="claude:search" content="Сайт-коллекция кухонных ножей Simple Knives. На первом экране переключаются шесть 3D-ножей, каждый втыкается в свой продукт. Дальше нож ложится на плиту, его можно повернуть рукой, серые заготовки получают цвет от продуктов. В конце ножи падают в кожаный чехол, который сворачивается, и открывается накрытый стол. Учебный концепт.">
+<meta name="theme-color" content="#d19a2c">
+<style>
+@font-face{font-family:"Astra Serif";src:url(assets/AstraSerif-Regular.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Astra Grotesk";src:url(assets/AstraGrotesk-Regular.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Astra Grotesk";src:url(assets/AstraGrotesk-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--deep:#3d2a07;--mid:#d19a2c;--pale:#f8ebcb;--ink:#231703;--floor:#231703;--serif:"Astra Serif",Georgia,serif;--pad:clamp(18px,2.8vw,44px);--dock:60px}
+*{box-sizing:border-box;min-width:0}
+html{background:#141414;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 17px/1.45 "Astra Grotesk",system-ui,sans-serif;color:#161514;overflow-x:clip;-webkit-font-smoothing:antialiased}
+p{text-wrap:pretty}h1,h2,h3,p,ul{margin:0;padding:0;font-weight:400}ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}img{display:block}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.big{font:400 clamp(52px,7vw,124px)/.94 var(--serif);letter-spacing:-.025em}
+.ch{display:inline-block;white-space:pre;animation:chin .7s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*34ms)}
+@keyframes chin{from{opacity:0;filter:blur(14px);transform:translateX(-.12em)}}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#stage{position:fixed;inset:0;width:100%;height:100vh;height:100svh;z-index:5;pointer-events:none}
+.up{position:relative;z-index:6}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:99px;font-weight:500;font-size:16px;letter-spacing:-.01em;transition:background .25s,color .25s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<style>
+#load{position:fixed;inset:0;z-index:50;background:#101112;color:#f3f0ea;display:grid;place-content:center;justify-items:center;transition:opacity .6s;--p:0}
+#load.off{opacity:0;pointer-events:none}
+#load svg{width:min(66vw,760px);height:auto;overflow:visible}
+#load .c{clip-path:inset(-20% calc(100% - var(--p)*100%) -20% 0);transition:clip-path .5s ease-out}
+#load p{margin-top:34px;font:400 clamp(44px,5vw,76px)/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#bar{position:fixed;inset:auto 0 0;height:var(--dock);z-index:8;background:rgba(16,17,18,.985);color:#f3f0ea;display:flex;align-items:stretch;padding:0 var(--pad);gap:28px;transform:translateY(101%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#bar.on{transform:none}
+#bar div{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+#bar div button{position:relative;text-align:left;font-size:16px;color:#aeaaa3;transition:color .3s}
+#bar div button::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#f3f0ea;transform:scaleX(0);transform-origin:0 50%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#bar .lit{color:#fff}#bar .lit::before{transform:none!important}#bar div button:hover{color:#fff}
+#bar a{align-self:center;background:#f3f0ea;color:#141414;min-height:42px;white-space:nowrap}#bar a:hover{background:#cfcac0}#bar em{display:none;font-style:normal}
+@media(max-width:820px),(max-aspect-ratio:1/1){#bar{padding:0 10px;gap:8px}#bar div{gap:3px}#bar div button{text-align:center;font-size:13px}#bar a{padding:0 14px;font-size:14px}#bar a span{display:none}#bar em{display:inline}}
+</style>
+<div id="load" role="status" aria-label="Загрузка"><p><span id="num">0</span>%</p></div><script>{const O={"fish": ["M77 167L93 151L103 144L117 138L126 136L133 136L134 135L209 136L210 137L254 138L255 139L271 139L272 140L335 142L336 143L346 143L347 144L382 148L383 149L389 148L392 150L394 150L396 148L403 152L406 151L414 152L415 151L420 154L426 153L431 155L434 153L439 156L444 155L448 157L455 156L460 159L463 157L469 159L471 157L478 161L491 160L496 163L499 163L501 161L506 164L508 162L510 162L516 166L518 166L520 163L525 166L529 164L536 168L539 166L548 167L551 162L551 152L552 151L552 44L551 43L550 28L549 27L539 28L537 26L535 26L529 30L527 29L524 29L521 31L514 30L510 33L505 32L501 35L499 33L497 33L491 37L486 36L482 38L478 37L472 40L466 39L464 41L459 40L453 44L448 43L445 45L440 44L435 47L427 47L426 48L421 47L415 50L409 50L408 51L403 50L398 53L385 54L365 59L356 59L352 55L349 48L347 35L344 34L341 39L339 50L335 57L329 63L321 67L312 67L310 69L300 68L295 70L290 70L286 72L261 72L249 69L248 70L247 69L234 69L233 70L217 70L216 71L197 71L196 72L168 74L142 79L123 87L115 93L102 108L87 135L80 154Z", 0.317, "#8ea3b8"], "vegetables": ["M66 90L84 107L105 122L133 137L150 144L171 151L208 159L230 161L231 162L240 162L241 163L252 163L253 164L280 164L285 165L287 163L287 159L292 142L299 129L307 121L318 117L365 118L388 125L399 126L400 127L410 127L411 128L467 128L468 127L493 126L494 125L505 125L506 124L532 122L534 118L535 104L536 103L536 50L535 49L533 32L531 30L499 28L498 27L481 27L480 26L418 27L417 28L396 30L370 39L339 42L330 44L292 46L291 47L279 47L278 48L264 48L263 49L250 49L249 50L236 50L235 51L221 51L220 52L148 55L147 56L131 57L110 62L89 71L70 84L66 88Z", 0.51, "#9db379"], "bread": ["M50 49L53 85L59 110L69 129L76 136L82 139L155 139L156 140L219 143L220 144L231 144L232 145L262 147L263 148L272 148L282 150L303 151L304 152L312 152L313 153L320 153L321 154L328 154L337 156L346 156L347 157L373 159L383 161L393 161L394 162L402 162L403 163L411 163L421 165L460 168L461 169L496 172L505 174L518 174L520 173L523 166L524 144L525 143L525 75L524 74L523 49L520 43L518 42L510 42L509 43L482 46L474 48L433 52L432 53L417 54L416 55L388 58L387 59L379 59L378 60L368 60L367 61L359 59L354 54L347 41L339 39L332 39L330 41L329 45L325 49L323 49L319 44L318 47L316 49L314 49L309 43L305 48L303 48L299 42L296 46L293 46L290 42L287 45L284 46L281 43L280 40L276 44L274 44L271 41L270 38L268 42L265 44L260 38L257 42L254 42L250 37L245 42L240 36L239 39L236 42L231 37L225 42L222 39L221 36L216 42L213 40L211 36L210 39L207 42L205 42L201 37L197 42L195 42L191 36L188 42L185 42L182 37L178 42L175 42L171 37L170 40L167 43L161 38L160 41L157 44L151 38L150 41L147 44L142 38L138 45L136 45L132 41L128 47L122 42L121 45L117 48L114 45L113 42L111 46L108 48L103 42L99 49L93 42L92 45L89 48L83 43L79 48L73 44L70 49L67 49L63 45L53 47Z", 0.382, "#e0c7b5"], "cheese": ["M48 127L56 136L64 142L83 151L140 150L147 134L153 128L160 126L165 128L169 132L173 138L177 151L230 153L231 154L251 154L252 155L279 155L280 154L310 152L319 154L340 163L357 168L404 171L405 172L418 172L419 173L475 177L476 178L486 178L487 179L499 179L500 180L510 180L511 181L521 181L523 180L524 170L525 169L525 104L524 103L524 95L522 91L519 90L518 91L443 97L442 98L422 99L421 100L412 100L411 101L402 101L401 102L369 104L368 105L352 106L329 111L313 112L307 107L301 98L290 76L284 51L283 28L238 30L237 31L226 31L225 32L215 32L214 33L190 35L189 36L184 36L178 38L173 38L141 44L137 46L133 46L114 51L91 59L77 65L62 74L56 79L73 94L76 89L81 85L86 85L90 89L93 96L93 111L89 120L85 123L80 123L77 121L73 114ZM237 106L230 100L227 94L225 87L224 73L225 72L226 62L231 52L236 48L243 48L248 52L254 64L255 68L255 85L250 99L244 105ZM187 123L183 121L179 115L177 108L177 95L180 87L185 82L189 81L194 85L198 92L199 106L195 118L191 122ZM119 112L115 109L111 102L108 85L109 84L110 74L113 67L117 62L123 60L126 61L131 66L134 72L136 80L136 91L135 92L135 97L131 106L125 112Z", 0.511, "#f3da9a"], "meat": ["M64 22L64 34L63 35L64 82L65 83L65 99L66 100L66 110L67 111L67 120L68 121L71 152L75 170L79 178L88 186L107 187L108 186L118 186L119 185L130 185L131 184L201 177L202 176L240 172L248 170L299 166L300 165L314 165L315 164L401 167L402 168L427 168L428 169L452 169L453 170L476 170L477 171L495 171L496 172L514 172L515 173L529 173L533 168L534 154L535 153L534 121L532 113L528 109L463 111L462 112L434 112L433 113L374 114L373 115L354 115L353 116L335 116L331 114L328 111L324 100L324 75L325 74L326 31L327 30L327 20L325 19L295 18L294 17L273 17L272 16L235 16L234 15L140 15L139 16L115 16L114 17L91 18L90 19L74 20ZM103 157L99 154L97 150L97 143L102 135L109 134L113 137L115 141L115 147L113 152L108 157Z", 0.694, "#642329"], "chef": ["M34 115L34 117L55 128L57 128L82 141L109 152L124 157L128 157L131 159L145 161L149 163L169 167L183 168L190 170L197 170L198 171L220 173L221 174L243 175L244 176L248 175L249 176L262 176L263 177L308 178L318 180L374 181L375 182L386 182L396 184L406 184L407 185L427 186L428 187L437 187L438 188L447 188L448 189L480 191L490 193L523 195L524 196L533 196L534 197L545 197L547 192L549 136L548 135L548 100L547 99L547 90L545 85L539 84L538 85L473 89L472 90L436 92L435 93L415 94L414 95L405 95L404 96L390 95L381 85L377 75L371 45L369 15L324 21L323 22L317 22L316 23L310 23L309 24L250 33L200 43L165 52L129 64L103 75L70 92Z", 0.482, "#b8b6b0"]},k=O[location.hash.slice(1)]?location.hash.slice(1):"cheese",o=O[k];document.getElementById("load").insertAdjacentHTML("afterbegin",`<svg viewBox="40 0 520 ${200*o[1]}"><g fill-rule="evenodd" transform="scale(1 ${o[1]})"><path d="${o[0]}" fill="#3a3c3f"/><path class="c" d="${o[0]}" fill="${o[2]}"/></g></svg>`);const T={"fish": 2041521, "vegetables": 2017659, "bread": 2053314, "cheese": 2016763, "meat": 2066435, "chef": 2060175},all=T[k];let n=0;const L=document.getElementById("load"),N=document.getElementById("num");self.lp=b=>{n+=b;const v=Math.min(1,n/all);L.style.setProperty("--p",v);N.textContent=Math.round(v*100)}}</script>
+<nav id="bar" aria-label="Ножи" inert><div></div><a class="pill" href="#set"><span>Собрать набор</span><em>Набор</em></a></nav>
+
+
+<style>
+header{position:absolute;inset:0 0 auto;z-index:7;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:20px var(--pad);color:var(--ink);transition:color .5s}
+header svg{width:34px;height:34px;display:block}
+header nav{display:flex;gap:28px;font-size:16px}
+header nav a{padding:12px 0}header nav a:hover{opacity:.6}
+header .r{justify-self:end;display:flex;align-items:center;gap:22px}#snd{padding:12px 0;font-size:16px}#snd:hover{opacity:.6}
+header .pill{background:var(--ink);color:var(--bar);transition:background .5s,color .5s}
+#hero{height:145vh;height:145svh;position:relative}
+#hero .pin{background:var(--mid)}
+#plates{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hit{animation:hit .32s ease-out}@keyframes hit{25%{transform:translateY(6px)}60%{transform:translateY(-2px)}}
+.mark{position:absolute;left:0;right:0;top:11.5vh;text-align:center;font:400 11vw/.8 var(--serif);letter-spacing:-.012em;white-space:nowrap;color:var(--ink);transition:color .6s}
+.slit{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(20,8,0,.75) 30%,rgba(20,8,0,.28) 62%,transparent);transition:opacity .18s}
+.name{position:absolute;left:var(--pad);bottom:clamp(128px,18.5vh,180px);width:min(31vw,430px);color:var(--floor);z-index:6}
+.name p{margin-top:16px;max-width:30ch}
+.size{position:absolute;right:var(--pad);bottom:clamp(128px,18.5vh,180px);text-align:right;color:var(--floor);z-index:6}
+.size p{margin-top:16px}
+.swap{transition:opacity .22s,transform .4s cubic-bezier(.2,.8,.2,1)}
+.off .swap{opacity:0;transform:translateY(18px)}
+.dock{position:absolute;inset:auto var(--pad) 0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;color:var(--floor);transition:color .5s}
+.dock button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;height:clamp(92px,13vh,116px);text-align:left;border-top:1px solid color-mix(in srgb,currentColor 32%,transparent);padding-top:12px;font-size:16px;line-height:1.2}
+.dock button::before{content:"";position:absolute;left:0;right:0;top:-2px;height:3px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.dock [aria-pressed=true]::before{transform:none}
+.dock b{font-weight:500}.dock small{font-size:15px}
+.dock img{position:absolute;left:-8px;top:36px;height:var(--l);width:auto;transform-origin:0 0;transform:translateX(var(--l)) rotate(90deg);transition:translate .45s cubic-bezier(.2,.8,.2,1)}
+.dock button:hover img{translate:10px 0}.dock [aria-pressed=true] img{translate:14px 0}
+@media(max-width:820px),(max-aspect-ratio:1/1){
+header{grid-template-columns:1fr auto;padding-block:14px}header nav{display:none}header .r{gap:14px}#snd{font-size:14px}
+.mark{top:88px}
+.name{bottom:158px;width:62vw}.size{bottom:158px}.name p{margin-top:10px;font-size:16px;line-height:1.32}.size p{margin-top:10px;font-size:14px}
+.name .big,.size .big{font-size:46px}
+.dock{gap:4px;inset-inline:10px}
+.dock button{height:136px;align-items:center;font-size:13px;padding-top:9px}.dock b{display:block}.dock small{display:none}
+.dock img,.dock button:hover img{left:50%;top:31px;height:calc(var(--l)*.5);transform:translateX(-50%);translate:0 0}
+.dock [aria-pressed=true] img{translate:0 -3px}
+}
+</style>
+<header>
+  <a href="#top" aria-label="Simple Knives, наверх"><svg viewBox="0 0 639 639" fill="currentColor"><path d="M11.8 435 183.600 108.200C205.500 67.900 236.500 58.800 289 71.100L519 131.400C416 122.600 369.300 179.300 320.600 263L241.400 404.200C195 485 118 513.200 11.800 435Z"/><path d="M627.200 203.900 455.400 530.800C433.500 571 402.500 580.200 350 567.900L120 507.600C223 516.400 269.700 459.700 318.400 376L397.600 234.800C444 154 521 125.800 627.200 203.900Z"/></svg></a>
+  <nav aria-label="Разделы"><a href="#length">Нож</a><a href="#collection">Коллекция</a><a href="#set">Набор</a></nav>
+  <div class="r"><button id="snd" aria-pressed="false">Звук выключен</button><a class="pill" href="#set">Собрать набор</a></div>
+</header>
+<section id="hero" aria-label="Коллекция Simple Knives">
+  <div class="pin" id="heroPin">
+    <canvas id="plates" aria-hidden="true"></canvas>
+    <h1 class="mark" id="mark" aria-label="Simple Knives">SIMPLE KNIVES</h1>
+    <div class="slit" id="slit"></div>
+    <div class="name" aria-live="polite"><h2 class="big swap" data-t="name"></h2><p class="swap" data-t="lead"></p></div>
+    <div class="size"><div class="big swap"><span data-t="cm"></span> см</div><p class="swap">Сталь, длина клинка</p></div>
+    <div class="dock" id="dock" role="group" aria-label="Выбор ножа"></div>
+  </div>
+</section>
+
+<style>
+#length{height:150vh;height:150svh;position:relative;background:var(--pale);transition:background .5s}
+#length .word{position:absolute;left:0;right:0;top:1.6vh;text-align:center;font:400 min(22vw,32vh)/.86 var(--serif);letter-spacing:-.03em;color:var(--mid);white-space:nowrap;transition:color .5s}
+#slab{position:absolute;left:50%;max-width:none;transform:translate(-50%,-50%);filter:drop-shadow(0 26px 26px rgba(20,14,8,.34));will-change:transform}
+.ruler{position:absolute;height:26px;color:#fff;border-top:1.5px solid;filter:drop-shadow(0 0 2px rgba(25,12,4,.9)) drop-shadow(0 0 9px rgba(25,12,4,.85))}
+.ruler i{position:absolute;top:0;width:1.5px;height:9px;background:currentColor}.ruler i:nth-child(5n+1){height:18px}
+.ruler span{white-space:nowrap;position:absolute;top:20px;font-size:16px;font-variant-numeric:tabular-nums}
+#idea{position:absolute;inset:auto var(--pad) calc(var(--dock) + clamp(14px,2.6vh,28px));display:grid;grid-template-columns:8fr 3fr;gap:24px;align-items:end;z-index:6}
+#idea h3{font:400 clamp(40px,min(5.4vw,9.4vh),100px)/.96 var(--serif);letter-spacing:-.03em;text-wrap:balance}
+#idea p{max-width:32ch;justify-self:end}
+@media(max-width:820px),(max-aspect-ratio:1/1){#length .word{font-size:29vw;top:9vh}#idea{grid-template-columns:1fr;gap:14px}#idea p{justify-self:start;font-size:16px}#idea h3{font-size:46px}}
+</style>
+<section id="length"><div class="pin" id="lenPin">
+  <div class="word" aria-hidden="true" data-t="name"></div>
+  <img id="slab" alt="">
+  <div class="ruler" id="ruler" aria-hidden="true"></div>
+  <div id="idea"><h3 data-t="idea"></h3><p>Рукоять и клинок из одного куска высокоуглеродистой нержавеющей стали. Нечему расшататься, негде застрять еде.</p></div>
+</div></section>
+
+<style>
+#touch{height:160vh;height:160svh;position:relative;background:var(--deep);color:#fff;transition:background .5s}
+#touch .pin{background:radial-gradient(58% 62% at 50% 46%,color-mix(in srgb,var(--mid) 46%,var(--deep)),transparent)}
+#turn{position:absolute;inset:0;cursor:grab;touch-action:pan-y;z-index:1;user-select:none;-webkit-user-select:none}#turn:active{cursor:grabbing}#turn:focus-visible{outline-offset:-8px}
+#touch h2{position:absolute;left:var(--pad);top:clamp(24px,5vh,52px);max-width:9ch}
+#touch .t{position:absolute;right:var(--pad);top:clamp(32px,6vh,62px);max-width:30ch;font-size:clamp(17px,1.35vw,22px);line-height:1.38}
+#notes li{position:absolute;z-index:6;width:230px;opacity:0;transition:opacity .5s;pointer-events:none;font-size:16px;line-height:1.35}
+#notes.on li{opacity:1}#notes li:nth-child(2){transition-delay:.12s}#notes li:nth-child(3){transition-delay:.24s}
+#notes i{position:absolute;left:0;width:1.5px;background:#fff}#notes i::after{content:"";position:absolute;left:-4px;width:9.5px;height:9.5px;border-radius:50%;background:#fff}
+#notes b{display:block;font:400 28px/1.05 var(--serif);letter-spacing:-.015em;margin-bottom:5px}#notes span{display:block}
+#notes .dn i{top:0;height:var(--l)}#notes .dn i::after{top:-4px}#notes .dn{padding:calc(var(--l) - 24px) 0 0 14px}
+#notes .upw{transform:translateY(-100%);padding:0 0 calc(var(--l) - 24px) 14px}#notes .upw i{bottom:0;height:var(--l)}#notes .upw i::after{bottom:-4px}
+#hint{position:absolute;right:var(--pad);bottom:calc(var(--dock) + 24px);transition:opacity .4s}.used~#hint{opacity:0}
+@media(max-width:820px),(max-aspect-ratio:1/1){#touch h2{font-size:44px;max-width:8ch;top:22px}#touch .t{display:none}
+#notes li,#notes .upw,#notes .dn{transform:none;width:auto;padding:0;left:var(--pad)!important;margin:-34px 0 0;max-width:40vw}
+#notes i,#notes .upw i,#notes .dn i{display:none}#notes b{font-size:23px}#notes span{font-size:15px}#hint{left:var(--pad);right:auto;bottom:calc(var(--dock) + 18px);font-size:15px}}
+</style>
+<section id="touch"><div class="pin">
+  <h2 class="big" data-t="tex"></h2><p class="t" data-t="texp"></p>
+  <div id="turn" tabindex="0" role="application"></div>
+  <ul id="notes"></ul><p id="hint">Потяните нож, чтобы повернуть</p>
+</div></section>
+
+<style>
+#slice{height:236vh;height:236svh;position:relative;background:var(--deep);color:#fff;transition:background .5s}
+#say p{position:absolute;left:0;right:0;top:29%;text-align:center;font:400 clamp(56px,10.5vw,190px)/1 var(--serif);letter-spacing:-.03em;visibility:hidden}
+#say span{display:inline-block;will-change:opacity,filter}
+#band{position:absolute;inset:7vh 0 calc(var(--dock) + 21vh);background-size:cover;background-position:50% 50%;clip-path:inset(50% 0 50% 0);will-change:clip-path}
+#under{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--dock) + clamp(18px,3.4vh,34px));display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:end;opacity:0}
+#under h2{font:400 clamp(30px,3.4vw,60px)/1 var(--serif);letter-spacing:-.025em}#under p{justify-self:end;max-width:30ch}
+@media(max-width:820px),(max-aspect-ratio:1/1){#say p{font-size:17vw}#band{inset:9vh 0 calc(var(--dock) + 25vh)}#under{grid-template-columns:1fr;gap:10px}#under p{justify-self:start}}
+</style>
+<section id="slice"><div class="pin">
+  <div id="say"></div><div id="band"></div>
+  <div id="under"><h2 data-t="own"></h2><p data-t="cutp"></p></div>
+</div></section>
+
+<style>
+#story{height:492vh;height:492svh;position:relative;background:#101112;color:#fff}
+#story .pin{z-index:6;pointer-events:none}
+#raw{position:absolute;left:var(--pad);top:clamp(28px,6vh,60px);width:min(11ch,80vw)}
+#tx p{position:absolute;left:var(--pad);bottom:calc(var(--dock) + clamp(10px,2vh,20px));font:400 clamp(64px,11vw,210px)/.95 var(--serif);letter-spacing:-.035em;visibility:hidden}
+#tx span,#raw span{display:inline-block;will-change:opacity,filter}
+@media(max-width:820px),(max-aspect-ratio:1/1){#tx p{font-size:17.5vw}#raw{width:7ch}}
+</style>
+<section id="story" aria-label="Как ножи нашли свой цвет"><div class="pin">
+  <h2 class="big" id="raw"></h2><div id="tx"></div>
+</div></section>
+
+<style>
+#collection{position:relative;z-index:6;color:#f3f0ea;background:#171615;padding-top:clamp(48px,8vh,96px)}
+#collection .top{display:flex;justify-content:space-between;align-items:end;gap:24px;padding:0 var(--pad) clamp(28px,5vh,56px)}
+#collection .top p{max-width:30ch;color:#c9c4bb;margin-bottom:18px}
+#next{background:#f3f0ea;color:#1a1918}#next:hover{background:#cfcac0}
+.hang{display:flex;height:max(560px,82vh)}
+.hang button{position:relative;flex:1 1 0;overflow:hidden;background-size:cover;background-position:50% 50%;transition:flex-grow .7s cubic-bezier(.2,.8,.2,1)}
+.hang button::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(12,8,6,.78))}
+.hang i{position:absolute;inset:3% 0 21%;display:flex;align-items:center;justify-content:center;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.hang img{height:calc(100%*var(--l));width:auto;max-width:none;filter:drop-shadow(10px 14px 9px rgba(0,0,0,.55))}
+.hang span{position:absolute;z-index:1;left:0;right:0;bottom:clamp(18px,3.4vh,36px);text-align:center;font-size:17px;white-space:nowrap}
+.hang b{display:block;font:400 clamp(30px,3.3vw,60px)/1.05 var(--serif);letter-spacing:-.025em}
+.hang button:focus-visible{outline-offset:-6px;outline-width:3px}
+@media(hover:hover){.hang button:hover{flex-grow:1.5}.hang button:hover i{transform:scale(1.07) rotate(-3deg)}}
+@media(max-width:820px),(max-aspect-ratio:1/1){#collection .top{display:block}#collection .top p{margin:16px 0 20px}
+.hang{flex-direction:column;height:auto}.hang button{flex:none;height:132px;background-size:100% auto}.hang button::after{inset:0;background:linear-gradient(90deg,rgba(12,8,6,.72),transparent 60%)}
+.hang i{inset:0 0 0 27%}.hang img{height:calc(70vw*var(--l));transform:rotate(90deg)}
+.hang span{right:auto;left:var(--pad);bottom:auto;top:50%;transform:translateY(-50%);text-align:left}.hang b{font-size:32px}}
+</style>
+<section id="collection">
+  <div class="top"><h2 class="big">Шесть ножей, <br>шесть задач</h2><div><p>Цвет подсказывает, чем резать. Выберите нож, чтобы рассмотреть его.</p><button class="pill" id="next"></button></div></div>
+  <div class="hang" id="hang"></div>
+</section>
+
+<style>
+#set{position:relative;min-height:100vh;min-height:100svh;background:var(--stone) center/cover #cfc6ba;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,31vw,500px);gap:clamp(32px,5vw,88px);align-items:center;padding:clamp(36px,6vh,64px) var(--pad)}
+#bagbox{position:relative;justify-self:center;width:min(100%,calc(84vh*1.2256));aspect-ratio:1.2256}
+#bag{width:100%;height:100%;filter:drop-shadow(10px 18px 16px rgba(58,34,18,.42))}
+#pockets{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);z-index:6}
+#pockets button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:13%;color:#fbe6d6;overflow:hidden;text-shadow:0 1px 2px rgba(50,15,0,.75)}
+#pockets b{font:400 clamp(17px,1.75vw,30px)/1 var(--serif);letter-spacing:-.02em}#pockets small{font-size:15px;margin-top:6px}
+#pockets img{display:none;position:absolute;left:50%;height:88%;width:auto;top:4%;transform:translateX(-50%) rotate(180deg);clip-path:inset(47% 0 0)}
+html:not(.gl) #pockets [aria-pressed=true] img{display:block}
+#pockets .hit b,#pockets .hit small{animation:hit .32s ease-out}
+#pockets button:focus-visible{outline-offset:-8px;outline-color:#fff}
+#cyl{display:none;position:absolute;z-index:6;top:-1.2%;height:102.4%;border-radius:14px/9px;background:linear-gradient(90deg,rgba(28,8,0,.72),rgba(40,12,0,.12) 22%,rgba(255,214,180,.26) 38%,rgba(60,20,0,.06) 56%,rgba(28,8,0,.80)),var(--skin) 0 30%/auto 130%;box-shadow:16px 22px 26px -6px rgba(58,34,18,.55),-7px 0 13px -3px rgba(40,14,2,.55)}
+#strap{position:absolute;inset:0;transform:scaleX(0);transition:none}
+#strap i{position:absolute;left:-1.5%;right:-1.5%;height:5.4%;background:linear-gradient(90deg,#1d0c05,#5a2a14 36%,#3a180a 60%,#160803);box-shadow:0 3px 5px rgba(20,5,0,.5);border-radius:2px}
+#strap i:first-child{top:24%}#strap i:last-child{top:69%}
+#strap i::after{content:"";position:absolute;left:39%;width:20%;top:-22%;bottom:-22%;border:3px solid #d9b777;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.side{position:relative;z-index:6}
+.side h2{margin-bottom:clamp(18px,3.4vh,34px);font-size:clamp(50px,5.4vw,96px)}
+#pre{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:clamp(16px,3vh,30px)}
+#pre button{padding:9px 0 7px;border-bottom:2px solid transparent;color:#57504a}#pre button:hover{color:#161514}#pre [aria-pressed=true]{color:#161514;border-color:#161514}
+#sum{font:400 clamp(26px,2.3vw,38px)/1.05 var(--serif);letter-spacing:-.02em;margin-bottom:8px}
+#form label{display:block;border-bottom:1px solid #161514;padding-top:13px;font-size:15px}
+#form input{display:block;width:100%;border:0;background:none;font:400 22px/1.2 "Astra Grotesk",sans-serif;padding:5px 0 10px;color:inherit;outline:0;border-radius:0}
+#form input::placeholder{color:#6b635b}
+#form label:focus-within{box-shadow:0 1px #161514}
+.side .pill{width:100%;margin-top:24px;min-height:56px;background:#161514;color:#fff}.side .pill:hover{background:#3a3836}
+#msg{margin-top:12px;font-size:15px;min-height:2.9em;color:#4d4640}
+#set.done #form{display:none}#ready p{font-size:clamp(18px,1.5vw,23px);line-height:1.4;max-width:26ch}
+@media(max-width:820px),(max-aspect-ratio:1/1){#set{grid-template-columns:1fr;gap:26px;padding:40px 14px 44px;align-content:start}.side{padding:0 4px}
+#pockets b{font-size:15px;letter-spacing:-.03em}#pockets small{font-size:12.5px;letter-spacing:-.02em}.side h2{font-size:46px;margin-bottom:14px}#pre{gap:0 14px}#pre button{min-height:44px;font-size:15.5px;letter-spacing:-.02em}}
+
+#table{position:relative;height:190vh;height:190svh;background:#2a1710;color:#fdf3e6}
+#tbl{position:absolute;left:0;top:0;background-size:100% 100%;transform-origin:0 0;will-change:transform}
+#dinner{position:absolute;left:0;right:0;top:51.4%;transform:translateY(-50%);text-align:center;font:400 min(9vw,14.5vh)/1 var(--serif);letter-spacing:-.03em;text-shadow:0 2px 18px rgba(24,8,0,.6)}
+#dinner span{display:inline-block;opacity:0}
+@media(max-width:820px),(max-aspect-ratio:1/1){#dinner{top:86%;font-size:17vw}}
+footer{position:relative;z-index:6;background:#121212;color:#f3f0ea;padding:20px var(--pad)}
+footer div{display:flex;justify-content:space-between;gap:4px 40px;flex-wrap:wrap;font-size:16px}
+footer a{padding:10px 0;display:inline-block}footer a:hover{opacity:.6}footer a.pill{padding:0 22px;background:#f3f0ea;color:#141414}
+</style>
+<section id="set">
+  <div id="bagbox"><img id="bag" alt="Кожаный чехол на шесть ножей"><div id="pockets" role="group" aria-label="Ножи в чехле"></div><div id="cyl" aria-hidden="true"><div id="strap"><i></i><i></i></div></div></div>
+  <div class="side">
+    <form id="form" novalidate>
+      <h2 class="big">Соберите набор</h2>
+      <div id="pre" role="group" aria-label="Готовые наборы"><button type="button" data-p="all">Вся коллекция</button><button type="button" data-p="day">На каждый день</button><button type="button" data-p="guests">Для гостей</button></div>
+      <p id="sum" aria-live="polite"></p>
+      <label>Имя<input id="who" autocomplete="name"></label>
+      <label>Телефон<input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7"></label>
+      <button class="pill">Свернуть и отправить</button>
+      <p id="msg" role="status">Форма демонстрационная, данные никуда не отправляются.</p>
+    </form>
+    <div id="ready" hidden><h2 class="big">Набор собран</h2><p id="got" role="status"></p><button class="pill" id="undo">Развернуть обратно</button></div>
+  </div>
+</section>
+<section id="table" aria-label="Накрытый стол с шестью ножами"><div class="pin"><div id="tbl"></div><p id="dinner"></p></div></section>
+<footer><div><a href="mailto:simpleknives@mail.com">simpleknives@mail.com</a><span style="padding:10px 0">Учебный концепт, школа Perasperadastra</span><a href="#top">Наверх</a></div></footer>
+
+<script src="js/k3.js"></script><script>lp(493015)</script>
+<script>
+const ASSETS={"bag.webp": "assets/bag.webp", "cut-bread.webp": "assets/cut-bread.webp", "cut-cheese.webp": "assets/cut-cheese.webp", "cut-chef.webp": "assets/cut-chef.webp", "cut-fish.webp": "assets/cut-fish.webp", "cut-meat.webp": "assets/cut-meat.webp", "cut-vegetables.webp": "assets/cut-vegetables.webp", "det_bread.jpg": "assets/det_bread.jpg", "det_cheese.jpg": "assets/det_cheese.jpg", "det_chef.jpg": "assets/det_chef.jpg", "det_fish.jpg": "assets/det_fish.jpg", "det_meat.jpg": "assets/det_meat.jpg", "det_vegetables.jpg": "assets/det_vegetables.jpg", "hero-bread.webp": "assets/hero-bread.webp", "hero-cheese.webp": "assets/hero-cheese.webp", "hero-chef.webp": "assets/hero-chef.webp", "hero-fish.webp": "assets/hero-fish.webp", "hero-meat.webp": "assets/hero-meat.webp", "hero-vegetables.webp": "assets/hero-vegetables.webp", "herom-bread.webp": "assets/herom-bread.webp", "herom-cheese.webp": "assets/herom-cheese.webp", "herom-chef.webp": "assets/herom-chef.webp", "herom-fish.webp": "assets/herom-fish.webp", "herom-meat.webp": "assets/herom-meat.webp", "herom-vegetables.webp": "assets/herom-vegetables.webp", "knife-bread.webp": "assets/knife-bread.webp", "knife-cheese.webp": "assets/knife-cheese.webp", "knife-chef.webp": "assets/knife-chef.webp", "knife-fish.webp": "assets/knife-fish.webp", "knife-meat.webp": "assets/knife-meat.webp", "knife-vegetables.webp": "assets/knife-vegetables.webp", "leather.webp": "assets/leather.webp", "macro-bread.webp": "assets/macro-bread.webp", "macro-cheese.webp": "assets/macro-cheese.webp", "macro-chef.webp": "assets/macro-chef.webp", "macro-fish.webp": "assets/macro-fish.webp", "macro-meat.webp": "assets/macro-meat.webp", "macro-vegetables.webp": "assets/macro-vegetables.webp", "shade_bread.jpg": "assets/shade_bread.jpg", "shade_cheese.jpg": "assets/shade_cheese.jpg", "shade_chef.jpg": "assets/shade_chef.jpg", "shade_fish.jpg": "assets/shade_fish.jpg", "shade_meat.jpg": "assets/shade_meat.jpg", "shade_vegetables.jpg": "assets/shade_vegetables.jpg", "slab-bread.webp": "assets/slab-bread.webp", "slab-cheese.webp": "assets/slab-cheese.webp", "slab-chef.webp": "assets/slab-chef.webp", "slab-fish.webp": "assets/slab-fish.webp", "slab-meat.webp": "assets/slab-meat.webp", "slab-vegetables.webp": "assets/slab-vegetables.webp", "stone.webp": "assets/stone.webp", "table.webp": "assets/table.webp", "tablem.webp": "assets/tablem.webp", "tex_bread.webp": "assets/tex_bread.webp", "tex_cheese.webp": "assets/tex_cheese.webp", "tex_chef.webp": "assets/tex_chef.webp", "tex_fish.webp": "assets/tex_fish.webp", "tex_meat.webp": "assets/tex_meat.webp", "tex_vegetables.webp": "assets/tex_vegetables.webp", "tile-bread.webp": "assets/tile-bread.webp", "tile-cheese.webp": "assets/tile-cheese.webp", "tile-chef.webp": "assets/tile-chef.webp", "tile-fish.webp": "assets/tile-fish.webp", "tile-meat.webp": "assets/tile-meat.webp", "tile-vegetables.webp": "assets/tile-vegetables.webp"};
+</script><script src="js/mesh.js"></script><script>lp(1355405)</script>
+<script src="js/plates.js"></script>
+<script src="js/app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),F=['who','tel'];h?.snapshot(()=>({f:F.map(i=>$(i).value)}));h?.ready?.(d=>d?.f?.forEach((v,i)=>{if(v)$(F[i]).value=v}))</script>
+</body></html>
