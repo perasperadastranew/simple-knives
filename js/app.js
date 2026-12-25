@@ -357,20 +357,25 @@ function meter(now,live){
   if(!loaded||d>90)return                                 // hiccups while pictures arrive say nothing about the machine
   sum+=d;if(++n<14||lock)return
   const m=sum/n;sum=n=0
-  if(before){if(m>before*.86){lock=true;setQ(q/.7)}before=0;return}
+  if(before){if(m>before*.75){lock=true;setQ(q/.7)}before=0;return}  // no real gain: the browser itself holds the pace
   if(m>23){good=0;if(++slow>=2&&q>.5){slow=0;before=m;if(back)lock=true;setQ(q*.7)}}
   else{slow=0;if(q<1&&!back&&++good>14){back=true;setQ(1)}}  // steady again: try the full picture once more
 }
 let loaded=false,slow=0,good=0,back=false
 addEventListener('keydown',e=>{if(e.code!=='KeyF'||/INPUT/.test(e.target.tagName)||e.metaKey||e.ctrlKey)return;if(box){box.remove();box=null}else{box=document.createElement('div');box.style.cssText='position:fixed;left:12px;bottom:12px;z-index:99;background:#000;color:#fff;padding:6px 10px;font-size:15px';box.textContent='Счётчик кадров';document.body.append(box)}})
 let run=null
-addEventListener('keydown',e=>{if(e.code!=='KeyB'||/INPUT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||run)return;run={t:0,d:[]}})
+// what one frame of a scene costs the video card, independent of how often the browser shows frames
+function cost(){const y0=scrollY,was=q,out=[];setQ(1)
+  for(const [name,list] of [['сюжет',[.9,1.75,2.3,2.45,3.0,3.3].map(c=>()=>story(tops.story+c*H))],['набор',[()=>(scrollTo(0,tops.set),stage.behind(null),bagPoses(performance.now()))]],['стол',[()=>(scrollTo(0,tops.table+H*.9),stage.behind(null),table(scrollY),tablePoses(scrollY))]]]){
+    let worst=0;for(const f of list){const l=f();stage.draw(l);stage.flush();const t=performance.now();for(let i=0;i<20;i++){stage.draw(l);stage.flush()}worst=Math.max(worst,(performance.now()-t)/20)}out.push(`${name} ${worst.toFixed(1)} мс`)}
+  stage.behind(null);scrollTo(0,y0);setQ(was);return out.join(', ')}
+addEventListener('keydown',e=>{if(e.code!=='KeyB'||/INPUT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||run||!stage)return;run={t:0,d:[],c:cost()}})
 function glide(now){
   if(!run.t){run.t=run.p=now;return}
   run.d.push(now-run.p);run.p=now;const k=(now-run.t)/7000
   scrollTo(0,tops.story+(tops.collection-tops.story-H)*Math.min(1,k));dirty=true
   if(k>=1){const d=run.d.slice(5).sort((a,b)=>a-b),m=d.reduce((a,b)=>a+b,0)/d.length,b=document.createElement('div');b.style.cssText='position:fixed;left:12px;top:12px;z-index:99;background:#000;color:#fff;font:16px/1.3 sans-serif;padding:10px 14px'
-    b.textContent=`Сюжет: в среднем ${Math.round(1000/m)} к/с, медиана ${Math.round(1000/d[d.length>>1])}, 95% кадров не дольше ${d[Math.floor(d.length*.95)].toFixed(0)} мс, качество ${Math.round(q*100)}%`;document.body.append(b);setTimeout(()=>b.remove(),15000);run=null}
+    b.textContent=`Рисование кадра: ${run.c}. Показ сюжета: в среднем ${Math.round(1000/m)} к/с, медиана ${Math.round(1000/d[d.length>>1])}, 95% кадров не дольше ${d[Math.floor(d.length*.95)].toFixed(0)} мс, качество ${Math.round(q*100)}%`;document.body.append(b);setTimeout(()=>b.remove(),15000);run=null}
 }
 function frame(now){
   requestAnimationFrame(frame)
